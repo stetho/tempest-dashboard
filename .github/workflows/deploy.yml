@@ -28,8 +28,3 @@ jobs:
           tags: registry.stetho.me/stetho/tempest-dashboard:latest
           no-cache: true
 
-      - name: Trigger deployment
-        run: |
-          curl -X POST https://deploy.23wwc.cloud/webhook/tempest-dashboard \
-            -H "X-Webhook-Secret: ${{ secrets.WEBHOOK_SECRET }}" \
-            -H "Content-Type: application/json"
