@@ -828,6 +828,30 @@ function populateMLRain(d) {
     set('ml-rain-explanation', d.explanation);
     set('ml-rain-trained', `Trained on ${d.trained_on} observations`);
 }
+// ── Extremes (temperature and pressure records) ───────────────
+function setRecord(id, rec, sub) {
+    set(id, rec ? rec.value : '—');
+    set(`${id}-date`, rec ? sub(rec) : 'Not enough data yet');
+}
+
+function populateExtremes(x) {
+    if (!x) return;
+    const t = x.temperature;
+    const p = x.pressure;
+
+    setRecord('rec-daily-range', t.biggest_daily_range, r => `${r.high}°C to ${r.low}°C · ${r.date}`);
+    setRecord('rec-warmest-night', t.warmest_night, r => r.datetime);
+    setRecord('rec-coldest-day', t.coldest_day, r => r.date);
+    setRecord('rec-temp-drop', t.biggest_hourly_drop, r => `${r.from}°C to ${r.to}°C · ${r.datetime}`);
+    setRecord('rec-temp-rise', t.biggest_hourly_rise, r => `${r.from}°C to ${r.to}°C · ${r.datetime}`);
+
+    setRecord('rec-pressure-fall', p.biggest_3h_fall, r => `${r.from} to ${r.to} mb · ${r.datetime}`);
+    setRecord('rec-pressure-rise', p.biggest_3h_rise, r => `${r.from} to ${r.to} mb · ${r.datetime}`);
+
+    const run = p.longest_high_pressure_run;
+    setRecord('rec-high-run', run, r => `${r.start} to ${r.end}`);
+    set('rec-high-run-status', run && run.is_ongoing ? 'Ongoing now' : '');
+}
 
 function populateRecords(d) {
     const a = d.all_time;
@@ -876,6 +900,7 @@ function populateRecords(d) {
                 ? `Current streak: ${dry.current_streak_days} days`
                 : 'No dry spell in progress'
     );
+    populateExtremes(d.extremes);
 }
 
 // ── Fetch and refresh ──────────────────────────────────────────
