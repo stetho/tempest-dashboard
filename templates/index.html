@@ -6,7 +6,9 @@
     <title>{{ station }} Weather Station</title>
     <link rel="stylesheet" href="/static/css/dashboard.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <script data-site="GFDTBMP" src="https://bearlytics.23wwc.synology.me/script.js" defer></script>
+    {% if analytics_script %}
+    <script data-site="{{ analytics_site }}" src="{{ analytics_script }}" defer></script>
+    {% endif %}
 </head>
 <body data-default-units="{{ default_units }}">
     <header>

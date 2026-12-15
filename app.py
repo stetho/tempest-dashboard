@@ -46,6 +46,10 @@ STATION_NAME = os.getenv("STATION_NAME", "Tempest")
 DEFAULT_UNITS = os.getenv("DEFAULT_UNITS", "uk").lower()
 if DEFAULT_UNITS not in ("uk", "us", "metric"):
     DEFAULT_UNITS = "uk"
+# Optional page analytics (e.g. Bearlytics, Plausible, Umami). Both unset = no
+# tracking script on the page.
+ANALYTICS_SCRIPT = os.getenv("ANALYTICS_SCRIPT", "")
+ANALYTICS_SITE = os.getenv("ANALYTICS_SITE", "")
 CAMERA_PATH = os.getenv("CAMERA_PATH", "/camera/latest.jpg")
 TIMELAPSE_DIR = Path(os.getenv("CAMERA_PATH", "/camera/latest.jpg")).parent / "timelapse"
 AIR_INGEST_SECRET = os.getenv("AIR_INGEST_SECRET", "")
@@ -269,7 +273,13 @@ def build_current_conditions(obs: dict, pressure_obs: list[dict]) -> dict:
 
 @app.route("/")
 def index():
-    return render_template("index.html", station=STATION_NAME, default_units=DEFAULT_UNITS)
+    return render_template(
+        "index.html",
+        station=STATION_NAME,
+        default_units=DEFAULT_UNITS,
+        analytics_script=ANALYTICS_SCRIPT,
+        analytics_site=ANALYTICS_SITE,
+    )
 
 @app.route("/api/fog")
 def api_fog():

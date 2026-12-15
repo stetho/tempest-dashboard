@@ -85,6 +85,7 @@ Set these in the dashboard's `.env` or in `environment:` in docker-compose.yml.
 | `STATION_NAME` | `Tempest` | Name shown in the header and page title |
 | `DEFAULT_UNITS` | `uk` | Units for first-time visitors: `uk` (°C, mph, mb, mm), `us` (°F, mph, inHg, in) or `metric` (°C, km/h, hPa, mm). Visitors can switch in the header; their choice is kept in the browser |
 | `STATION_LATITUDE` / `STATION_LONGITUDE` | `51.5` / `-0.1` | Station location, used for solar, UV, pollen and model comparisons |
+| `ANALYTICS_SCRIPT` / `ANALYTICS_SITE` | unset | Optional analytics tag: the script URL and its `data-site` ID (for example Bearlytics). Leave both unset for no tracking |
 | `DB_PATH` | `../tempest-logger/data/tempest.db` | tempest-logger's SQLite database |
 
 The API always returns UK units (°C, mph, mb, mm, miles). Unit conversion happens in the browser only, so Home Assistant and other API clients are unaffected.
