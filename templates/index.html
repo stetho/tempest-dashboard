@@ -8,13 +8,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script data-site="GFDTBMP" src="https://bearlytics.23wwc.synology.me/script.js" defer></script>
 </head>
-<body>
+<body data-default-units="{{ default_units }}">
     <header>
         <div class="header-left">
             <h1>{{ station }}</h1>
             <span class="subtitle">Personal Weather Station</span>
         </div>
         <div class="header-right">
+            <select id="units-select" class="units-select" aria-label="Units">
+                <option value="uk">UK units</option>
+                <option value="us">US units</option>
+                <option value="metric">Metric</option>
+            </select>
             <span class="last-updated">Last updated: <span id="last-updated">—</span></span>
         </div>
     </header>
@@ -40,8 +45,8 @@
             <div class="card-grid">
                 <div class="card card--large">
                     <div class="card-label">Temperature</div>
-                    <div class="card-value" id="cur-temp">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="cur-temp" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                     <div class="card-sub" id="cur-feels-like">Feels like —</div>
                 </div>
                 <div class="card">
@@ -52,14 +57,14 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Wind</div>
-                    <div class="card-value" id="cur-wind">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="cur-wind" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                     <div class="card-sub" id="cur-wind-desc">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Pressure</div>
-                    <div class="card-value" id="cur-pressure">—</div>
-                    <div class="card-unit">mb</div>
+                    <div class="card-value" id="cur-pressure" data-kind="pressure">—</div>
+                    <div class="card-unit"><span data-unit="pressure">mb</span></div>
                     <div class="card-sub" id="cur-pressure-trend">—</div>
                 </div>
                 <div class="card">
@@ -69,8 +74,8 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Rain Today</div>
-                    <div class="card-value" id="cur-rain">—</div>
-                    <div class="card-unit">mm</div>
+                    <div class="card-value" id="cur-rain" data-kind="rain">—</div>
+                    <div class="card-unit"><span data-unit="rain">mm</span></div>
                     <div class="card-sub" id="cur-rain-intensity">—</div>
                 </div>
                 <div class="card card--wide">
@@ -118,23 +123,23 @@
             <div class="card-grid">
                 <div class="card">
                     <div class="card-label">Air Temperature</div>
-                    <div class="card-value" id="temp-air">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="temp-air" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Feels Like</div>
-                    <div class="card-value" id="temp-feels">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="temp-feels" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Dew Point</div>
-                    <div class="card-value" id="temp-dew">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="temp-dew" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Wet Bulb</div>
-                    <div class="card-value" id="temp-wetbulb">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="temp-wetbulb" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Absolute Humidity</div>
@@ -144,8 +149,8 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Thermal Comfort</div>
-                    <div class="card-value" id="temp-comfort">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="temp-comfort" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                     <div class="card-sub" id="temp-comfort-cat">—</div>
                 </div>
                 <div class="card card--wide" id="frost-card">
@@ -214,18 +219,18 @@
             <div class="card-grid">
                 <div class="card">
                     <div class="card-label">Average</div>
-                    <div class="card-value" id="wind-avg">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="wind-avg" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Gust</div>
-                    <div class="card-value" id="wind-gust">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="wind-gust" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Lull</div>
-                    <div class="card-value" id="wind-lull">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="wind-lull" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Direction</div>
@@ -257,13 +262,13 @@
             <div class="card-grid">
                 <div class="card">
                     <div class="card-label">Sea Level Pressure</div>
-                    <div class="card-value" id="pres-sea">—</div>
-                    <div class="card-unit">mb</div>
+                    <div class="card-value" id="pres-sea" data-kind="pressure">—</div>
+                    <div class="card-unit"><span data-unit="pressure">mb</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Station Pressure</div>
-                    <div class="card-value" id="pres-station">—</div>
-                    <div class="card-unit">mb</div>
+                    <div class="card-value" id="pres-station" data-kind="pressure">—</div>
+                    <div class="card-unit"><span data-unit="pressure">mb</span></div>
                 </div>
                 <div class="card card--wide">
                     <div class="card-label">ML Rain Prediction (3 hour)</div>
@@ -283,8 +288,8 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Change Rate</div>
-                    <div class="card-value" id="pres-rate">—</div>
-                    <div class="card-unit">mb/hr</div>
+                    <div class="card-value" id="pres-rate" data-kind="pressurerate">—</div>
+                    <div class="card-unit"><span data-unit="pressurerate">mb/hr</span></div>
                 </div>
                 <div class="card card--wide">
                     <div class="card-label">Zambretti Forecast</div>
@@ -372,14 +377,14 @@
             <div class="card-grid">
                 <div class="card">
                     <div class="card-label">Current Rate</div>
-                    <div class="card-value" id="rain-rate">—</div>
-                    <div class="card-unit">mm/hr</div>
+                    <div class="card-value" id="rain-rate" data-kind="rainrate">—</div>
+                    <div class="card-unit"><span data-unit="rainrate">mm/hr</span></div>
                     <div class="card-sub" id="rain-intensity">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Today</div>
-                    <div class="card-value" id="rain-today">—</div>
-                    <div class="card-unit">mm</div>
+                    <div class="card-value" id="rain-today" data-kind="rain">—</div>
+                    <div class="card-unit"><span data-unit="rain">mm</span></div>
                 </div>
                 <div class="card card--wide" id="et-card">
                     <div class="card-label">Evapotranspiration Yesterday</div>
@@ -388,13 +393,13 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Rain Last Hour</div>
-                    <div class="card-value" id="rain-last-1hr">—</div>
-                    <div class="card-unit">mm</div>
+                    <div class="card-value" id="rain-last-1hr" data-kind="rain">—</div>
+                    <div class="card-unit"><span data-unit="rain">mm</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Yesterday</div>
-                    <div class="card-value" id="rain-yesterday">—</div>
-                    <div class="card-unit">mm</div>
+                    <div class="card-value" id="rain-yesterday" data-kind="rain">—</div>
+                    <div class="card-unit"><span data-unit="rain">mm</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Current Spell</div>
@@ -423,8 +428,8 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Last Strike</div>
-                    <div class="card-value" id="light-distance">—</div>
-                    <div class="card-unit">miles</div>
+                    <div class="card-value" id="light-distance" data-kind="distance">—</div>
+                    <div class="card-unit"><span data-unit="distance">miles</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Strike Count</div>
@@ -447,38 +452,38 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Hottest Temperature</div>
-                    <div class="card-value" id="rec-hottest">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="rec-hottest" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                     <div class="card-sub" id="rec-hottest-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Coldest Temperature</div>
-                    <div class="card-value" id="rec-coldest">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="rec-coldest" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                     <div class="card-sub" id="rec-coldest-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Strongest Gust</div>
-                    <div class="card-value" id="rec-gust">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="rec-gust" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                     <div class="card-sub" id="rec-gust-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Highest Wind</div>
-                    <div class="card-value" id="rec-wind">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="rec-wind" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                     <div class="card-sub" id="rec-wind-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Highest Pressure</div>
-                    <div class="card-value" id="rec-pressure-high">—</div>
-                    <div class="card-unit">mb</div>
+                    <div class="card-value" id="rec-pressure-high" data-kind="pressure">—</div>
+                    <div class="card-unit"><span data-unit="pressure">mb</span></div>
                     <div class="card-sub" id="rec-pressure-high-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Lowest Pressure</div>
-                    <div class="card-value" id="rec-pressure-low">—</div>
-                    <div class="card-unit">mb</div>
+                    <div class="card-value" id="rec-pressure-low" data-kind="pressure">—</div>
+                    <div class="card-unit"><span data-unit="pressure">mb</span></div>
                     <div class="card-sub" id="rec-pressure-low-date">—</div>
                 </div>
                 <div class="card">
@@ -494,26 +499,26 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Wettest Day</div>
-                    <div class="card-value" id="rec-wettest-day">—</div>
-                    <div class="card-unit">mm</div>
+                    <div class="card-value" id="rec-wettest-day" data-kind="rain">—</div>
+                    <div class="card-unit"><span data-unit="rain">mm</span></div>
                     <div class="card-sub" id="rec-wettest-day-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Hottest Day</div>
-                    <div class="card-value" id="rec-hottest-day">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="rec-hottest-day" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                     <div class="card-sub" id="rec-hottest-day-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Coldest Night</div>
-                    <div class="card-value" id="rec-coldest-night">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="rec-coldest-night" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                     <div class="card-sub" id="rec-coldest-night-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Windiest Day</div>
-                    <div class="card-value" id="rec-windiest-day">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="rec-windiest-day" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                     <div class="card-sub" id="rec-windiest-day-date">—</div>
                 </div>
                 <div class="card">
@@ -527,32 +532,32 @@
              <div class="card-grid">
                 <div class="card">
                     <div class="card-label">Biggest Daily Range</div>
-                    <div class="card-value" id="rec-daily-range">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="rec-daily-range" data-kind="tempdelta">—</div>
+                    <div class="card-unit"><span data-unit="tempdelta">°C</span></div>
                     <div class="card-sub" id="rec-daily-range-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Warmest Night</div>
-                    <div class="card-value" id="rec-warmest-night">—</div>
-                    <div class="card-unit">°C · highest daily minimum</div>
+                    <div class="card-value" id="rec-warmest-night" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span> · highest daily minimum</div>
                     <div class="card-sub" id="rec-warmest-night-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Coldest Day</div>
-                    <div class="card-value" id="rec-coldest-day">—</div>
-                    <div class="card-unit">°C · lowest daily maximum</div>
+                    <div class="card-value" id="rec-coldest-day" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span> · lowest daily maximum</div>
                     <div class="card-sub" id="rec-coldest-day-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Biggest 1-Hour Drop</div>
-                    <div class="card-value" id="rec-temp-drop">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="rec-temp-drop" data-kind="tempdelta">—</div>
+                    <div class="card-unit"><span data-unit="tempdelta">°C</span></div>
                     <div class="card-sub" id="rec-temp-drop-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Biggest 1-Hour Rise</div>
-                    <div class="card-value" id="rec-temp-rise">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="rec-temp-rise" data-kind="tempdelta">—</div>
+                    <div class="card-unit"><span data-unit="tempdelta">°C</span></div>
                     <div class="card-sub" id="rec-temp-rise-date">—</div>
                 </div>
             </div>
@@ -560,18 +565,18 @@
             <div class="card-grid">
                 <div class="card">
                     <div class="card-label">Biggest 3-Hour Fall</div>
-                    <div class="card-value" id="rec-pressure-fall">—</div>
-                    <div class="card-unit">mb</div>
+                    <div class="card-value" id="rec-pressure-fall" data-kind="pressuredelta">—</div>
+                    <div class="card-unit"><span data-unit="pressuredelta">mb</span></div>
                     <div class="card-sub" id="rec-pressure-fall-date">—</div>
                 </div>
                 <div class="card">
                     <div class="card-label">Biggest 3-Hour Rise</div>
-                    <div class="card-value" id="rec-pressure-rise">—</div>
-                    <div class="card-unit">mb</div>
+                    <div class="card-value" id="rec-pressure-rise" data-kind="pressuredelta">—</div>
+                    <div class="card-unit"><span data-unit="pressuredelta">mb</span></div>
                     <div class="card-sub" id="rec-pressure-rise-date">—</div>
                 </div>
                 <div class="card card--wide">
-                    <div class="card-label">Longest Run Above 1020 mb</div>
+                    <div class="card-label">Longest High-Pressure Run</div>
                     <div class="card-value" id="rec-high-run">—</div>
                     <div class="card-unit">hours</div>
                     <div class="card-sub" id="rec-high-run-date">—</div>
@@ -625,13 +630,13 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Tempest Temperature</div>
-                    <div class="card-value" id="mc-tempest-temp">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="mc-tempest-temp" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Model Temperature</div>
-                    <div class="card-value" id="mc-model-temp">—</div>
-                    <div class="card-unit">°C</div>
+                    <div class="card-value" id="mc-model-temp" data-kind="temp">—</div>
+                    <div class="card-unit"><span data-unit="temp">°C</span></div>
                     <div class="card-sub">Open-Meteo regional model</div>
                 </div>
                 <div class="card">
@@ -647,13 +652,13 @@
                 </div>
                 <div class="card">
                     <div class="card-label">Tempest Wind</div>
-                    <div class="card-value" id="mc-tempest-wind">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="mc-tempest-wind" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                 </div>
                 <div class="card">
                     <div class="card-label">Model Wind</div>
-                    <div class="card-value" id="mc-model-wind">—</div>
-                    <div class="card-unit">mph</div>
+                    <div class="card-value" id="mc-model-wind" data-kind="wind">—</div>
+                    <div class="card-unit"><span data-unit="wind">mph</span></div>
                     <div class="card-sub">Open-Meteo regional model</div>
                 </div>
                 <div class="card" id="mc-uv-card">
@@ -675,6 +680,7 @@
 
     </main>
 
+    <script src="/static/js/units.js"></script>
     <script src="/static/js/dashboard.js"></script>
 </body>
 </html>

@@ -155,7 +155,7 @@ function buildWindRose(data) {
         path.setAttribute('stroke-width', '0.5');
 
         // Tooltip
-        path.setAttribute('title', `${bucket.direction}: ${bucket.frequency}% · avg ${bucket.avg_speed} mph`);
+        path.setAttribute('title', `${bucket.direction}: ${bucket.frequency}% · avg ${Units.format('wind', bucket.avg_speed)} ${Units.label('wind')}`);
         svg.appendChild(path);
     });
 
@@ -183,10 +183,11 @@ function buildWindRose(data) {
 
     // Legend
     const legendItems = [
-        { colour: '#34d399', label: '< 4 mph' },
-        { colour: '#4f9cf9', label: '4-8 mph' },
-        { colour: '#f59e0b', label: '8-15 mph' },
-        { colour: '#ef4444', label: '> 15 mph' },
+        // Bands are 4, 8 and 15 mph, shown in the chosen units
+        { colour: '#34d399', label: `< ${Math.round(Units.convert('wind', 4))} ${Units.label('wind')}` },
+        { colour: '#4f9cf9', label: `${Math.round(Units.convert('wind', 4))}-${Math.round(Units.convert('wind', 8))} ${Units.label('wind')}` },
+        { colour: '#f59e0b', label: `${Math.round(Units.convert('wind', 8))}-${Math.round(Units.convert('wind', 15))} ${Units.label('wind')}` },
+        { colour: '#ef4444', label: `> ${Math.round(Units.convert('wind', 15))} ${Units.label('wind')}` },
     ];
     legendItems.forEach((item, i) => {
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -398,7 +399,15 @@ function buildAirCharts(history) {
 // ── Helpers ───────────────────────────────────────────────────
 function set(id, value) {
     const el = document.getElementById(id);
-    if (el) el.textContent = value;
+    if (!el) return;
+    // Values tagged data-kind in index.html are converted to the chosen units;
+    // any other text has its UK units rewritten by pattern.
+    const kind = el.dataset.kind;
+    if (kind && value !== null && value !== undefined && !Number.isNaN(parseFloat(value))) {
+        el.textContent = Units.format(kind, value);
+    } else {
+        el.textContent = Units.localiseText(value);
+    }
 }
 
 function populateET(d) {
@@ -436,9 +445,9 @@ function populateMicroclimate(d) {
     if (d.error) return;
 
     set('mc-temp-interpretation', d.interpretation.temperature);
-    set('mc-temp-delta', `Delta: ${d.deltas.temperature > 0 ? '+' : ''}${d.deltas.temperature}°C`);
+    set('mc-temp-delta', `Delta: ${Units.signed('tempdelta', d.deltas.temperature)}`);
     set('mc-wind-interpretation', d.interpretation.wind);
-    set('mc-wind-delta', `Delta: ${d.deltas.wind > 0 ? '+' : ''}${d.deltas.wind} mph`);
+    set('mc-wind-delta', `Delta: ${Units.signed('wind', d.deltas.wind)}`);
 
     set('mc-tempest-temp', d.tempest.temperature);
     set('mc-model-temp', d.open_meteo.temperature);
@@ -651,8 +660,8 @@ function buildCharts(history) {
                 labels,
                 datasets: [
                     {
-                        label: 'Air Temp (°C)',
-                        data: history.map(o => o.air_temperature),
+                        label: `Air Temp (${Units.label('temp')})`,
+                        data: history.map(o => Units.convert('temp', o.air_temperature)),
                         borderColor: '#f59e0b',
                         backgroundColor: 'rgba(245,158,11,0.1)',
                         fill: true,
@@ -675,7 +684,7 @@ function buildCharts(history) {
                 ...chartDefaults,
                 scales: {
                     ...chartDefaults.scales,
-                    y:  { ...chartDefaults.scales.y, title: { display: true, text: '°C', color: '#64748b' } },
+                    y:  { ...chartDefaults.scales.y, title: { display: true, text: Units.label('temp'), color: '#64748b' } },
                     y1: {
                         position: 'right',
                         ticks: { color: '#64748b', font: { size: 10 } },
@@ -696,8 +705,8 @@ function buildCharts(history) {
                 labels,
                 datasets: [
                     {
-                        label: 'Gust (mph)',
-                        data: history.map(o => o.wind_gust),
+                        label: `Gust (${Units.label('wind')})`,
+                        data: history.map(o => Units.convert('wind', o.wind_gust)),
                         borderColor: '#ef4444',
                         backgroundColor: 'rgba(239,68,68,0.1)',
                         fill: true,
@@ -705,8 +714,8 @@ function buildCharts(history) {
                         pointRadius: 0,
                     },
                     {
-                        label: 'Avg (mph)',
-                        data: history.map(o => o.wind_avg),
+                        label: `Avg (${Units.label('wind')})`,
+                        data: history.map(o => Units.convert('wind', o.wind_avg)),
                         borderColor: '#4f9cf9',
                         backgroundColor: 'rgba(79,156,249,0.1)',
                         fill: true,
@@ -719,7 +728,7 @@ function buildCharts(history) {
                 ...chartDefaults,
                 scales: {
                     ...chartDefaults.scales,
-                    y: { ...chartDefaults.scales.y, title: { display: true, text: 'mph', color: '#64748b' } }
+                    y: { ...chartDefaults.scales.y, title: { display: true, text: Units.label('wind'), color: '#64748b' } }
                 }
             }
         }
@@ -734,8 +743,8 @@ function buildCharts(history) {
                 labels,
                 datasets: [
                     {
-                        label: 'Sea Level Pressure (mb)',
-                        data: history.map(o => o.sea_level_pressure),
+                        label: `Sea Level Pressure (${Units.label('pressure')})`,
+                        data: history.map(o => Units.convert('pressure', o.sea_level_pressure)),
                         borderColor: '#a78bfa',
                         backgroundColor: 'rgba(167,139,250,0.1)',
                         fill: true,
@@ -748,7 +757,7 @@ function buildCharts(history) {
                 ...chartDefaults,
                 scales: {
                     ...chartDefaults.scales,
-                    y: { ...chartDefaults.scales.y, title: { display: true, text: 'mb', color: '#64748b' } }
+                    y: { ...chartDefaults.scales.y, title: { display: true, text: Units.label('pressure'), color: '#64748b' } }
                 }
             }
         }
@@ -845,8 +854,8 @@ function populateExtremes(x) {
     setRecord('rec-temp-drop', t.biggest_hourly_drop, r => `${r.from}°C to ${r.to}°C · ${r.datetime}`);
     setRecord('rec-temp-rise', t.biggest_hourly_rise, r => `${r.from}°C to ${r.to}°C · ${r.datetime}`);
 
-    setRecord('rec-pressure-fall', p.biggest_3h_fall, r => `${r.from} to ${r.to} mb · ${r.datetime}`);
-    setRecord('rec-pressure-rise', p.biggest_3h_rise, r => `${r.from} to ${r.to} mb · ${r.datetime}`);
+    setRecord('rec-pressure-fall', p.biggest_3h_fall, r => `${r.from} mb to ${r.to} mb · ${r.datetime}`);
+    setRecord('rec-pressure-rise', p.biggest_3h_rise, r => `${r.from} mb to ${r.to} mb · ${r.datetime}`);
 
     const run = p.longest_high_pressure_run;
     setRecord('rec-high-run', run, r => `${r.start} to ${r.end}`);
@@ -973,5 +982,14 @@ async function refresh() {
 }
 
 // Initial load then refresh every 5 minutes
+// Units: restore the saved choice, label the cards, redraw on change
+Units.load();
+Units.applyLabels();
+document.getElementById('units-select')?.addEventListener('change', e => {
+    Units.choose(e.target.value);
+    Units.applyLabels();
+    refresh();
+});
+
 refresh();
 setInterval(refresh, 5 * 60 * 1000);

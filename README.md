@@ -76,6 +76,19 @@ python app.py
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
+## Configuration
+
+Set these in the dashboard's `.env` or in `environment:` in docker-compose.yml.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `STATION_NAME` | `Tempest` | Name shown in the header and page title |
+| `DEFAULT_UNITS` | `uk` | Units for first-time visitors: `uk` (°C, mph, mb, mm), `us` (°F, mph, inHg, in) or `metric` (°C, km/h, hPa, mm). Visitors can switch in the header; their choice is kept in the browser |
+| `STATION_LATITUDE` / `STATION_LONGITUDE` | `51.5` / `-0.1` | Station location, used for solar, UV, pollen and model comparisons |
+| `DB_PATH` | `../tempest-logger/data/tempest.db` | tempest-logger's SQLite database |
+
+The API always returns UK units (°C, mph, mb, mm, miles). Unit conversion happens in the browser only, so Home Assistant and other API clients are unaffected.
+
 ## Deployment
 
 The dashboard runs as a Docker container alongside the logger on the same host,

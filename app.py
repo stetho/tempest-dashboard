@@ -40,7 +40,12 @@ app = Flask(__name__)
 air_db.init_db()
 LATITUDE = float(os.getenv("STATION_LATITUDE", "51.5"))
 LONGITUDE = float(os.getenv("STATION_LONGITUDE", "-0.1"))
-STATION_NAME = "Selhurst"
+STATION_NAME = os.getenv("STATION_NAME", "Tempest")
+# Display units for first-time visitors: uk (°C, mph, mb, mm), us (°F, mph,
+# inHg, in) or metric (°C, km/h, hPa, mm). The API itself always returns UK units.
+DEFAULT_UNITS = os.getenv("DEFAULT_UNITS", "uk").lower()
+if DEFAULT_UNITS not in ("uk", "us", "metric"):
+    DEFAULT_UNITS = "uk"
 CAMERA_PATH = os.getenv("CAMERA_PATH", "/camera/latest.jpg")
 TIMELAPSE_DIR = Path(os.getenv("CAMERA_PATH", "/camera/latest.jpg")).parent / "timelapse"
 AIR_INGEST_SECRET = os.getenv("AIR_INGEST_SECRET", "")
@@ -264,7 +269,7 @@ def build_current_conditions(obs: dict, pressure_obs: list[dict]) -> dict:
 
 @app.route("/")
 def index():
-    return render_template("index.html", station=STATION_NAME)
+    return render_template("index.html", station=STATION_NAME, default_units=DEFAULT_UNITS)
 
 @app.route("/api/fog")
 def api_fog():
