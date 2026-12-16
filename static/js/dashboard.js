@@ -878,6 +878,41 @@ function populateExtremes(x) {
         setRecord('rec-calmest-day', w.calmest_day,
             rec => `${rec.date} · highest 10-min average ${rec.max_avg} mph`);
     }
+
+    const sn = x.seasonal;
+    if (sn) populateSeasonal(sn);
+}
+
+function longDate(iso) {
+    return new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function populateSeasonal(sn) {
+    const began = sn.records_began ? `records began ${longDate(sn.records_began)}` : '';
+    const season = `${sn.frost_season} season`;
+
+    const first = sn.first_air_frost;
+    set('rec-first-frost', first ? longDate(first.date) : 'None yet');
+    set('rec-first-frost-date', first ? `${first.value}°C · ${season}` : season);
+
+    const latest = sn.latest_air_frost;
+    set('rec-latest-frost', latest ? longDate(latest.date) : 'None yet');
+    set('rec-latest-frost-date',
+        `${sn.air_frost_days} air frost day${sn.air_frost_days === 1 ? '' : 's'} this season`);
+
+    const warm = sn.first_warm_day;
+    set('rec-warm-day', warm ? longDate(warm.date) : 'Not yet');
+    set('rec-warm-day-date', warm
+        ? `First day to reach ${warm.threshold}°C in ${warm.year}${warm.partial ? ` · ${began}` : ''}`
+        : 'No day has reached 20°C this year');
+
+    const run = sn.longest_frost_free_run;
+    set('rec-frost-free', run ? run.value : '—');
+    set('rec-frost-free-date', run ? `${longDate(run.start_date)} to ${longDate(run.end_date)}` : 'Not enough data yet');
+    set('rec-frost-free-status',
+        !run ? ''
+        : run.is_ongoing ? 'Ongoing now'
+        : run.partial ? `Started when ${began}, so it was probably longer` : '');
 }
 
 function populateRecords(d) {
