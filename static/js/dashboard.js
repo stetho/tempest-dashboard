@@ -860,6 +860,24 @@ function populateExtremes(x) {
     const run = p.longest_high_pressure_run;
     setRecord('rec-high-run', run, r => `${r.start} to ${r.end}`);
     set('rec-high-run-status', run && run.is_ongoing ? 'Ongoing now' : '');
+
+    const r = x.rain;
+    const w = x.wind;
+    if (r) {
+        setRecord('rec-wettest-hour', r.wettest_hour, rec => rec.datetime);
+        setRecord('rec-rain-minutes', r.most_rain_minutes, rec => rec.date);
+        const wet = r.longest_wet_spell;
+        setRecord('rec-wet-spell', wet, rec => `${rec.start_date} to ${rec.end_date}`);
+        set('rec-wet-spell-status',
+            !wet ? ''
+            : wet.is_ongoing_record ? `Ongoing, started ${wet.current_streak_start}`
+            : wet.current_streak_days > 0 ? `Current streak: ${wet.current_streak_days} days`
+            : 'No wet spell in progress');
+    }
+    if (w) {
+        setRecord('rec-calmest-day', w.calmest_day,
+            rec => `${rec.date} · highest 10-min average ${rec.max_avg} mph`);
+    }
 }
 
 function populateRecords(d) {
