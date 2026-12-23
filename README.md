@@ -13,17 +13,19 @@ and presents everything in a tabbed, auto-refreshing interface.
 
 - **Live conditions** — temperature, humidity, wind, pressure, UV, rain and lightning
   updated every 5 minutes
-- **7 tabbed views** — Current, Temperature, Wind, Pressure, Solar, Rain, Lightning
-- **24-hour charts** — temperature, humidity, wind speed, pressure and solar radiation
+- **11 tabbed views** — Current, Temperature, Air Quality, Wind, Pressure, Solar,
+  Rain, Lightning, Records, Camera, Microclimate
+- **24-hour charts** — temperature, wind, pressure, solar radiation and particulates
 - **Derived analytics** — Zambretti forecast, Beaufort scale, clear sky index, frost
   risk, thermal comfort, gust factor, antecedent rainfall index and more
+- **Rain prediction** — a Naive Bayes model trained on your own station's history
+- **Records** — all-time, daily and seasonal records
+- **Air quality** — optional, from a [tempest-air](https://github.com/stetho/tempest-air) sensor
+- **Camera and timelapse** — optional, from [tempest-camera](https://github.com/stetho/tempest-camera)
+- **Home Assistant endpoint** — readings and derived analytics in one JSON payload
 - **Lightning safety** — real-time risk level and plain-English safety advice
 - **Responsive** — works on mobile and desktop
 - **Dark theme** — easy on the eyes at any time of day
-
-## Screenshots
-
-![Current Conditions](docs/screenshot.png)
 
 ## Requirements
 
@@ -70,7 +72,11 @@ scp user@yourserver:/data/tempest-logger/data/tempest.db \
 
 **5. Run the development server**
 
+The air quality database defaults to a path under `/data`, so point it somewhere
+writable:
+
 ```bash
+export AIR_DB_PATH=./air.db
 python app.py
 ```
 
@@ -78,7 +84,8 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
 ## Configuration
 
-Set these in the dashboard's `.env` or in `environment:` in docker-compose.yml.
+Set these under `environment:` in `docker-compose.yml`. For local development,
+`export` them before running `app.py`; it doesn't read a `.env` file.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -87,13 +94,19 @@ Set these in the dashboard's `.env` or in `environment:` in docker-compose.yml.
 | `STATION_LATITUDE` / `STATION_LONGITUDE` | `51.5` / `-0.1` | Station location, used for solar, UV, pollen and model comparisons |
 | `ANALYTICS_SCRIPT` / `ANALYTICS_SITE` | unset | Optional analytics tag: the script URL and its `data-site` ID (for example Bearlytics). Leave both unset for no tracking |
 | `DB_PATH` | `../tempest-logger/data/tempest.db` | tempest-logger's SQLite database |
+| `POLL_INTERVAL_SECONDS` | `600` | Seconds between observations. Match tempest-logger's setting |
+| `HEATWAVE_THRESHOLD` | `28.0` | Heatwave threshold in °C. The Met Office value varies by county |
+| `CAMERA_PATH` | `/camera/latest.jpg` | Latest image from tempest-camera. Timelapses are read from `timelapse/` beside it |
+| `AIR_DB_PATH` | `/data/tempest-air/air.db` | Where readings from tempest-air are stored |
+| `AIR_INGEST_SECRET` | unset | Shared secret for tempest-air, matching its `INGEST_SECRET`. While unset, all readings are rejected |
 
 The API always returns UK units (°C, mph, mb, mm, miles). Unit conversion happens in the browser only, so Home Assistant and other API clients are unaffected.
 
 ## Deployment
 
 The dashboard runs as a Docker container alongside the logger on the same host,
-sharing the logger's database via a named volume.
+sharing the logger's database via a bind mount. Check that the paths under
+`volumes:` in `docker-compose.yml` match where your logger and camera store their data.
 
 **1. Clone onto your server**
 
@@ -108,16 +121,18 @@ cd tempest-dashboard
 docker compose up -d --build
 ```
 
-The dashboard will be available on port 5000. Put it behind a reverse proxy
+The dashboard will be available on port 5001. Put it behind a reverse proxy
 (nginx, Caddy, or SWAG) for SSL and a proper subdomain.
 
 ## Project Structure
 
 - `app.py` — Flask app, routes and analytics integration
 - `db.py` — Database query functions
+- `air_db.py` — Air quality storage and AQI/DAQI calculations
 - `templates/index.html` — Main dashboard template
 - `static/css/dashboard.css` — Dark theme styles
 - `static/js/dashboard.js` — Tab switching, data fetching and charts
+- `static/js/units.js` — Unit conversion in the browser
 - `Dockerfile`
 - `docker-compose.yml`
 - `docs/screenshot.png`
@@ -128,9 +143,32 @@ The dashboard exposes a simple JSON API:
 
 | Endpoint | Description |
 |---|---|
-| `GET /api/current` | Latest observation enriched with all analytics |
+| `GET /api/current` | Latest observation enriched with derived analytics |
 | `GET /api/history/24h` | Last 24 hours of observations for charting |
+| `GET /api/ha` | Readings and derived analytics in one payload, for Home Assistant |
+| `GET /api/records` | All-time, daily, dry spell and seasonal records |
 | `GET /api/rain/summary` | Spell tracker and antecedent rainfall index |
+| `GET /api/ml/rain` | Rain probability from the Naive Bayes model |
+| `GET /api/storm` | Storm prediction from the last 3 hours of pressure |
+| `GET /api/wind/rose` | 24 hours of wind in 16 compass points |
+| `GET /api/fog` | Fog risk |
+| `GET /api/comfort` | Outdoor comfort score |
+| `GET /api/thermal-stress` | Heat stress risk |
+| `GET /api/heatwave` | Heatwave status |
+| `GET /api/solar-energy` | Solar energy received today |
+| `GET /api/uv-exposure` | Today's UV dose and burn time estimates |
+| `GET /api/uv-forecast` | Hourly UV forecast from Open-Meteo |
+| `GET /api/pollen` | Pollen forecast from Open-Meteo |
+| `GET /api/dispersion` | Pollution dispersion index |
+| `GET /api/evapotranspiration` | Yesterday's evapotranspiration |
+| `GET /api/microclimate` | Station readings compared with the Open-Meteo model |
+| `GET /api/drying-forecast` | When washing will dry. Optional `?load_type=`: `light`, `medium` or `heavy` |
+| `GET /api/air/current` | Latest air quality reading with AQI and DAQI |
+| `GET /api/air/history/24h` | Last 24 hours of air quality readings |
+| `POST /api/ingest/air` | Receives readings from tempest-air. Needs the `X-Air-Secret` header |
+| `GET /camera/latest` | Latest camera image |
+| `GET /camera/timelapse` | List of available timelapse dates |
+| `GET /camera/timelapse/<date>` | Timelapse video for a date (`YYYYMMDD`) |
 
 ## Part of a Larger Project
 
