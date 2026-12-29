@@ -1063,10 +1063,13 @@ function populateHistory(d) {
     populateHistoryMonths(d.months);
 
     const o = d.offset;
+    const wet = d.rain_ratio;
     set('hist-method',
         `The past climate comes from ERA5, which averages over about 25 km. This station runs ` +
         `${Units.signed('tempdelta', o.offset)} against it (typical of ${o.days} shared days), so temperatures are ` +
-        `adjusted to match. Rain isn't adjusted. Part months are compared with the same dates in past years.`);
+        `adjusted to match. ` +
+        (wet ? `It records ${wet.ratio} times as much rain as ERA5, so the usual rainfall is scaled by that too. ` : '') +
+        `Part months are compared with the same dates in past years.`);
 }
 
 function refreshHistory() {
