@@ -13,13 +13,15 @@ and presents everything in a tabbed, auto-refreshing interface.
 
 - **Live conditions** — temperature, humidity, wind, pressure, UV, rain and lightning
   updated every 5 minutes
-- **11 tabbed views** — Current, Temperature, Air Quality, Wind, Pressure, Solar,
-  Rain, Lightning, Records, Camera, Microclimate
+- **12 tabbed views** — Current, Temperature, Air Quality, Wind, Pressure, Solar,
+  Rain, Lightning, Records, History, Camera, Microclimate
 - **24-hour charts** — temperature, wind, pressure, solar radiation and particulates
 - **Derived analytics** — Zambretti forecast, Beaufort scale, clear sky index, frost
   risk, thermal comfort, gust factor, antecedent rainfall index and more
 - **Rain prediction** — a Naive Bayes model trained on your own station's history
 - **Records** — all-time, daily and seasonal records
+- **History** — how unusual the latest day and each month were against the
+  1961-1990 and 1991-2020 climates, from ERA5
 - **Air quality** — optional, from a [tempest-air](https://github.com/stetho/tempest-air) sensor
 - **Camera and timelapse** — optional, from [tempest-camera](https://github.com/stetho/tempest-camera)
 - **Home Assistant endpoint** — readings and derived analytics in one JSON payload
@@ -95,6 +97,7 @@ Set these under `environment:` in `docker-compose.yml`. For local development,
 | `ANALYTICS_SCRIPT` / `ANALYTICS_SITE` | unset | Optional analytics tag: the script URL and its `data-site` ID (for example Bearlytics). Leave both unset for no tracking |
 | `DB_PATH` | `../tempest-logger/data/tempest.db` | tempest-logger's SQLite database |
 | `POLL_INTERVAL_SECONDS` | `600` | Seconds between observations. Match tempest-logger's setting |
+| `CLIMATE_CACHE_PATH` | `climate_cache.json` beside `DB_PATH` | Where the downloaded climate archive is kept. Delete the file to download it again |
 | `HEATWAVE_THRESHOLD` | `28.0` | Heatwave threshold in °C. The Met Office value varies by county |
 | `CAMERA_PATH` | `/camera/latest.jpg` | Latest image from tempest-camera. Timelapses are read from `timelapse/` beside it |
 | `AIR_DB_PATH` | `/data/tempest-air/air.db` | Where readings from tempest-air are stored |
@@ -128,6 +131,7 @@ The dashboard will be available on port 5001. Put it behind a reverse proxy
 
 - `app.py` — Flask app, routes and analytics integration
 - `db.py` — Database query functions
+- `climate_store.py` — Downloads and keeps the climate archive for the History tab
 - `air_db.py` — Air quality storage and AQI/DAQI calculations
 - `templates/index.html` — Main dashboard template
 - `static/css/dashboard.css` — Dark theme styles
@@ -147,6 +151,7 @@ The dashboard exposes a simple JSON API:
 | `GET /api/history/24h` | Last 24 hours of observations for charting |
 | `GET /api/ha` | Readings and derived analytics in one payload, for Home Assistant |
 | `GET /api/records` | All-time, daily, dry spell and seasonal records |
+| `GET /api/climate` | Latest day, months and daily series against the 1961-1990 and 1991-2020 climates |
 | `GET /api/rain/summary` | Spell tracker and antecedent rainfall index |
 | `GET /api/ml/rain` | Rain probability from the Naive Bayes model |
 | `GET /api/storm` | Storm prediction from the last 3 hours of pressure |

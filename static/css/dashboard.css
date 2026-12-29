@@ -273,3 +273,48 @@ header h1 {
     padding: 0.3rem 0.5rem;
     cursor: pointer;
 }
+
+/* ── History ── */
+.section-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin: 1.5rem 0 0.75rem;
+}
+
+.tab-note {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    line-height: 1.5;
+    margin: 0 0 1rem;
+}
+
+.table-wrap + .tab-note { margin-top: 1rem; }
+
+.table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.history-table th,
+.history-table td {
+    padding: 0.6rem 1rem;
+    text-align: right;
+    white-space: nowrap;
+    border-top: 1px solid var(--border);
+}
+
+.history-table thead tr:first-child th { border-top: none; }
+.history-table th { color: var(--text-sub); font-weight: 500; }
+.history-table th:first-child,
+.history-table td:first-child { text-align: left; }
+.history-table thead tr:nth-child(2) th:first-child { text-align: right; }

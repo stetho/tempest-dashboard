@@ -36,6 +36,7 @@
         <button class="tab-btn" data-tab="rain">Rain</button>
         <button class="tab-btn" data-tab="lightning">Lightning</button>
         <button class="tab-btn" data-tab="records">Records</button>
+        <button class="tab-btn" data-tab="history">History</button>
         <button class="tab-btn" data-tab="camera">Camera</button>
         <button class="tab-btn" data-tab="microclimate">Microclimate</button>
     </nav>
@@ -637,6 +638,54 @@
                     <div class="card-sub" id="rec-frost-free-date">—</div>
                     <div class="card-sub" id="rec-frost-free-status"></div>
                 </div>
+            </div>
+        </section>
+
+        <!-- HISTORY TAB -->
+        <section class="tab-content" id="tab-history">
+            <p class="tab-note" id="hist-status">Loading climate history. The first time can take a minute.</p>
+            <div id="hist-body" hidden>
+            <div class="card-grid">
+                <div class="card card--wide">
+                    <div class="card-label">How weird was the high?</div>
+                    <div class="card-value card-value--text" id="hist-high">—</div>
+                    <div class="card-sub" id="hist-high-new">—</div>
+                    <div class="card-sub" id="hist-high-old">—</div>
+                </div>
+                <div class="card card--wide">
+                    <div class="card-label">How weird was the low?</div>
+                    <div class="card-value card-value--text" id="hist-low">—</div>
+                    <div class="card-sub" id="hist-low-new">—</div>
+                    <div class="card-sub" id="hist-low-old">—</div>
+                </div>
+                <div class="card card--wide">
+                    <div class="card-label">Warming here</div>
+                    <div class="card-value card-value--text" id="hist-warming">—</div>
+                    <div class="card-sub">1991-2020 average compared with 1961-1990 (ERA5)</div>
+                </div>
+            </div>
+            <h2 class="section-title">Daily average temperature</h2>
+            <div class="chart-container">
+                <canvas id="chart-history"></canvas>
+            </div>
+            <h2 class="section-title">Month by month</h2>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Month</th>
+                            <th colspan="3">Average temperature (<span data-unit="temp">°C</span>)</th>
+                            <th colspan="3">Rain (<span data-unit="rain">mm</span>)</th>
+                        </tr>
+                        <tr>
+                            <th>Here</th><th>vs 1991-2020</th><th>vs 1961-1990</th>
+                            <th>Here</th><th>% of 1991-2020</th><th>% of 1961-1990</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hist-months"></tbody>
+                </table>
+            </div>
+            <p class="tab-note" id="hist-method"></p>
             </div>
         </section>
 
