@@ -1046,7 +1046,7 @@ function populateHistoryMonths(months) {
 function populateHistory(d) {
     const body = document.getElementById('hist-body');
     if (!d || d.error) {
-        if (body.hidden) set('hist-status', 'Climate history is unavailable at the moment. It will try again on the next refresh.');
+        if (body.hidden) set('hist-status', 'Climate history is unavailable at the moment. This page tries again every 5 minutes.');
         return;
     }
     if (!d.latest) {
