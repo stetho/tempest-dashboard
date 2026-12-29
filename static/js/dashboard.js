@@ -965,9 +965,124 @@ function populateRecords(d) {
     populateExtremes(d.extremes);
 }
 
+// ── History ───────────────────────────────────────────────────
+
+let historyChart = null;    // kept out of `charts`, which buildCharts() clears
+
+function weirdness(id, reading, word) {
+    const recent = reading.climates['1991-2020'];
+    const old = reading.climates['1961-1990'];
+    const against = (c, years) =>
+        `${c.percentile >= 50 ? `Warmer than ${c.percentile}%` : `Colder than ${100 - c.percentile}%`} ` +
+        `of ${word} at this time of year in ${years} (usual ${Units.format('temp', c.normal)}${Units.label('temp')})`;
+    set(id, `${Units.format('temp', reading.value)}${Units.label('temp')} · ${recent.description}`);
+    set(`${id}-new`, against(recent, '1991-2020'));
+    set(`${id}-old`, against(old, '1961-1990'));
+}
+
+function buildHistoryChart(series) {
+    if (historyChart) historyChart.destroy();
+    const temps = key => series.map(d => Units.convert('temp', d[key]));
+    const line = { tension: 0.3, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2 };
+    historyChart = new Chart(document.getElementById('chart-history'), {
+        type: 'line',
+        data: {
+            labels: series.map(d => longDate(d.date)),
+            datasets: [
+                { ...line, label: 'Here', data: temps('mean'), borderColor: '#e07b24', backgroundColor: '#e07b24' },
+                { ...line, label: 'Usual (1991-2020)', data: temps('median'), borderColor: '#a8b4cc', backgroundColor: '#a8b4cc', borderWidth: 1 },
+                { ...line, label: 'Usual range, 8 days in 10', data: temps('high'), borderWidth: 0, pointHoverRadius: 0, backgroundColor: 'rgba(168,180,204,0.18)', fill: '+1' },
+                { ...line, label: 'Low end', data: temps('low'), borderWidth: 0, pointHoverRadius: 0, fill: false },
+            ],
+        },
+        options: {
+            ...chartDefaults,
+            animation: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { labels: { ...chartDefaults.plugins.legend.labels, boxWidth: 14, filter: item => item.text !== 'Low end' } },
+                tooltip: {
+                    filter: item => item.datasetIndex < 3,
+                    callbacks: {
+                        label: item => {
+                            const unit = Units.label('temp');
+                            if (item.datasetIndex < 2) return `${item.dataset.label}: ${item.parsed.y.toFixed(1)}${unit}`;
+                            const low = item.chart.data.datasets[3].data[item.dataIndex];
+                            return `Usual range: ${low.toFixed(1)} to ${item.parsed.y.toFixed(1)}${unit}`;
+                        },
+                    },
+                },
+            },
+            scales: {
+                ...chartDefaults.scales,
+                y: { ...chartDefaults.scales.y, title: { display: true, text: Units.label('temp'), color: '#64748b' } },
+            },
+        },
+    });
+}
+
+function populateHistoryMonths(months) {
+    const body = document.getElementById('hist-months');
+    const temp = c => c.difference === null ? '—' : Units.signed('tempdelta', c.difference);
+    const rain = c => c.rain_percent === null ? '—' : `${c.rain_percent}%`;
+    body.replaceChildren(...[...months].reverse().map(m => {
+        const recent = m.climates['1991-2020'];
+        const old = m.climates['1961-1990'];
+        const name = new Date(`${m.month}-15T12:00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+        const row = document.createElement('tr');
+        [
+            m.complete ? name : `${name} (${m.days} days)`,
+            Units.format('temp', m.mean), temp(recent), temp(old),
+            m.rain === null ? '—' : Units.format('rain', m.rain), rain(recent), rain(old),
+        ].forEach(text => {
+            const cell = document.createElement('td');
+            cell.textContent = text;
+            row.append(cell);
+        });
+        return row;
+    }));
+}
+
+function populateHistory(d) {
+    const body = document.getElementById('hist-body');
+    if (!d || d.error) {
+        if (body.hidden) set('hist-status', 'Climate history is unavailable at the moment. It will try again on the next refresh.');
+        return;
+    }
+    if (!d.latest) {
+        set('hist-status', 'Not enough data yet. The comparison needs about 4 weeks of readings.');
+        return;
+    }
+    set('hist-status', `Latest full day: ${longDate(d.latest.date)}`);
+    body.hidden = false;
+
+    weirdness('hist-high', d.latest.temperatures.max, 'highs');
+    weirdness('hist-low', d.latest.temperatures.min, 'lows');
+    set('hist-warming', Units.signed('tempdelta', d.warming));
+    buildHistoryChart(d.series);
+    populateHistoryMonths(d.months);
+
+    const o = d.offset;
+    const wet = d.rain_ratio;
+    set('hist-method',
+        `The past climate comes from ERA5, which averages over about 25 km. This station runs ` +
+        `${Units.signed('tempdelta', o.offset)} against it (typical of ${o.days} shared days), so temperatures are ` +
+        `adjusted to match. ` +
+        (wet ? `It records ${wet.ratio} times as much rain as ERA5, so the usual rainfall is scaled by that too. ` : '') +
+        `Part months are compared with the same dates in past years.`);
+}
+
+function refreshHistory() {
+    return fetch('/api/climate')
+        .then(r => r.json())
+        .then(populateHistory)
+        .catch(err => { console.error('Failed to load history:', err); populateHistory(null); });
+}
+
 // ── Fetch and refresh ──────────────────────────────────────────
 
 async function refresh() {
+    refreshHistory();   // on its own, so a slow first download can't hold up the other tabs
     try {
         const [current, history, heatwave, rain, records, storm, microclimate, et, mlRain, airCurrent, airHistory, thermalStress, dispersion, uvExposure, pollen, solarEnergy, comfort, windRose, uvForecast, fog] = await Promise.all([
             fetch('/api/current').then(r => r.json()),

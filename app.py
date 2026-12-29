@@ -2,6 +2,7 @@
 app.py — Flask dashboard for the Tempest  weather station.
 """
 import air_db
+import climate_store
 import os
 import glob
 import datetime
@@ -871,6 +872,15 @@ def api_records():
         "dry_spell": get_longest_dry_spell(db_path),
         "extremes": get_extreme_records(db_path, poll_interval=int(os.getenv("POLL_INTERVAL_SECONDS", "600"))),
     })
+
+@app.route("/api/climate")
+def api_climate():
+    """Station days and months against the 1961-1990 and 1991-2020 climates."""
+    try:
+        return jsonify(climate_store.get_history(
+            LATITUDE, LONGITUDE, poll_interval=int(os.getenv("POLL_INTERVAL_SECONDS", "600"))))
+    except RuntimeError as error:
+        return jsonify({"error": str(error)}), 503
 
 @app.route("/api/current")
 def api_current():
