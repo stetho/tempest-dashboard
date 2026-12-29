@@ -158,7 +158,7 @@ The dashboard exposes a simple JSON API:
 | `GET /api/climate` | Latest day, months and daily series against the 1961-1990 and 1991-2020 climates |
 | `GET /api/rain/summary` | Spell tracker and antecedent rainfall index |
 | `GET /api/ml/rain` | Rain probability from the Naive Bayes model |
-| `GET /api/ml/scoreboard` | Rain predictions scored on unseen weather, next to simple guesses |
+| `GET /api/ml/scoreboard` | Rain models scored on unseen weather, month by month, with what each says now. Reworked once a day in the background; returns `{"working": true}` until the first run finishes |
 | `GET /api/storm` | Storm prediction from the last 3 hours of pressure |
 | `GET /api/wind/rose` | 24 hours of wind in 16 compass points |
 | `GET /api/fog` | Fog risk |

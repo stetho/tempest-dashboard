@@ -698,23 +698,32 @@
             <div class="table-wrap">
                 <table class="history-table">
                     <thead>
-                        <tr><th>Predictor</th><th>Score</th><th>Type</th></tr>
+                        <tr><th>Predictor</th><th>Score</th><th>Says now</th><th>Type</th></tr>
                     </thead>
                     <tbody id="models-table"></tbody>
-                </table>
-            </div>
-            <h2 class="section-title">When it gives a chance of rain, is it right?</h2>
-            <div class="table-wrap">
-                <table class="history-table">
-                    <thead>
-                        <tr><th>Predictor</th><th>It said</th><th>It rained</th><th>Hours</th></tr>
-                    </thead>
-                    <tbody id="models-calibration"></tbody>
                 </table>
             </div>
             <p class="tab-note">Each week, every predictor learns from the weeks before, then predicts hour by hour.
                 It's only scored on weather it hadn't seen. A score of 0% is no better than always giving the usual
                 chance of rain, below 0% is worse, and 100% is perfect. Rain means 0.2 mm or more.</p>
+            <h2 class="section-title">Score by month</h2>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead><tr id="models-months-head"></tr></thead>
+                    <tbody id="models-months"></tbody>
+                </table>
+            </div>
+            <p class="tab-note">Scores swing wildly in a dry month, when there's little rain to get right.</p>
+            <h2 class="section-title">When it gives a chance of rain, is it right?</h2>
+            <p class="tab-note"><label>Predictor <select id="models-select" class="units-select"></select></label></p>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr><th>It said</th><th>It rained</th><th>Hours</th></tr>
+                    </thead>
+                    <tbody id="models-calibration"></tbody>
+                </table>
+            </div>
             </div>
         </section>
 

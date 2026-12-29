@@ -3,6 +3,7 @@ app.py — Flask dashboard for the Tempest  weather station.
 """
 import air_db
 import climate_store
+import contest_store
 import os
 import glob
 import time
@@ -31,7 +32,6 @@ from analytics.records import get_all_time_records, get_daily_records, get_stati
 from analytics.microclimate import fetch_open_meteo, compare_microclimate
 from analytics.evapotranspiration import penman_monteith_et
 from analytics.ml import NaiveBayesRainPredictor, build_training_dataframe, predict_from_observation
-from analytics.scoreboard import scoreboard
 from analytics.heatwave import heatwave_status
 from analytics.air_quality import dispersion_index
 from analytics.uv import calculate_uv_dose, fetch_uv_forecast
@@ -781,15 +781,11 @@ def api_ml_rain():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-_scoreboard = {"at": None, "board": None}
-
 @app.route("/api/ml/scoreboard")
 def api_ml_scoreboard():
-    """Rain models scored on weather they hadn't seen. Reworked at most once an hour."""
-    now = time.monotonic()
-    if _scoreboard["at"] is None or now - _scoreboard["at"] > 3600:
-        _scoreboard.update(at=now, board=scoreboard(DB_PATH))
-    return jsonify(_scoreboard["board"])
+    """Rain models scored on weather they hadn't seen, month by month. Reworked once a day."""
+    board = contest_store.get_contest()
+    return jsonify(board) if board else (jsonify({"error": "Scoring failed"}), 503)
 
 
 @app.route("/api/evapotranspiration")

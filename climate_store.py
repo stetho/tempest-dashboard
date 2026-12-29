@@ -24,11 +24,14 @@ logger = logging.getLogger(__name__)
 CACHE_PATH = Path(os.getenv("CLIMATE_CACHE_PATH", str(DB_PATH.parent / "climate_cache.json")))
 RESULT_SECONDS = 600            # how long a finished comparison is reused
 RETRY_SECONDS = 600             # wait after a failed download before trying again
+# The 60-year download uses up Open-Meteo's free allowance for that minute, so
+# the small one straight after it can be refused. That one can be retried sooner.
+SMALL_RETRY_SECONDS = 90
 
 _lock = threading.Lock()
 _archive: dict | None = None    # location, baseline, recent, recent_start, recent_fetched
 _result: tuple[float, dict] | None = None
-_failed_at = 0.0
+_retry_at = 0.0
 
 
 def _load() -> dict:
@@ -62,7 +65,8 @@ def _get_archive(latitude: float, longitude: float, first_day: str) -> list[dict
         start = min(first for first, _ in BASELINES.values())
         end = max(last for _, last in BASELINES.values())
         archive["baseline"] = fetch_archive(latitude, longitude, f"{start}-01-01", f"{end}-12-31")
-        changed = True
+        _archive = archive
+        _save(archive)          # now, so a later failure or a restart can't lose it
 
     last_day = (today - datetime.timedelta(days=ARCHIVE_DELAY_DAYS)).isoformat()
     stale = archive.get("recent_fetched") != today.isoformat() or archive.get("recent_start") != first_day
@@ -74,7 +78,7 @@ def _get_archive(latitude: float, longitude: float, first_day: str) -> list[dict
             changed = True
         except Exception as error:
             if not archive.get("recent"):
-                _archive = archive      # keep the baseline we just downloaded
+                _archive = archive
                 raise
             logger.warning("Could not refresh recent archive days, using the last copy: %s", error)
 
@@ -90,14 +94,14 @@ def get_history(latitude: float, longitude: float, poll_interval: int = 600) -> 
 
     Raises:
         RuntimeError: If the archive can't be downloaded, or couldn't be
-            in the last RETRY_SECONDS.
+            a short while ago.
     """
-    global _result, _failed_at
+    global _result, _retry_at
     with _lock:
         now = time.monotonic()
         if _result and now - _result[0] < RESULT_SECONDS:
             return _result[1]
-        if _failed_at and now - _failed_at < RETRY_SECONDS:
+        if now < _retry_at:
             raise RuntimeError("The climate archive is unavailable")
 
         with get_connection() as conn:
@@ -112,11 +116,12 @@ def get_history(latitude: float, longitude: float, poll_interval: int = 600) -> 
         try:
             archive = _get_archive(latitude, longitude, first_day)
         except Exception as error:
-            _failed_at = now
+            have_baseline = bool(_archive and "baseline" in _archive)
+            _retry_at = time.monotonic() + (SMALL_RETRY_SECONDS if have_baseline else RETRY_SECONDS)
             logger.warning("Could not download the climate archive: %s", error)
             raise RuntimeError("The climate archive is unavailable") from error
 
-        _failed_at = 0.0
+        _retry_at = 0.0
         result = compare_history(station, archive)
         _result = (now, result)
         return result

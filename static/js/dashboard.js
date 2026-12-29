@@ -1046,7 +1046,7 @@ function populateHistoryMonths(months) {
 function populateHistory(d) {
     const body = document.getElementById('hist-body');
     if (!d || d.error) {
-        if (body.hidden) set('hist-status', 'Climate history is unavailable at the moment. It will try again on the next refresh.');
+        if (body.hidden) set('hist-status', 'Climate history is unavailable at the moment. This page tries again every 5 minutes.');
         return;
     }
     if (!d.latest) {
@@ -1093,17 +1093,38 @@ function populateModels(d) {
     set('models-status', `Scored on ${d.hours.toLocaleString()} hours, ${day(d.first)} to ${day(d.last)}. ` +
         `Rain followed ${d.wet_percent}% of them.`);
     document.getElementById('models-body').hidden = false;
-    const skill = m => m.skill === null ? '—' : `${m.skill > 0 ? '+' : ''}${m.skill.toFixed(1)}%`;
-    tableRows('models-table', d.models.map(m =>
-        [m.name, skill(m), m.kind === 'guess' ? 'Simple guess' : 'Machine learning']));
-    tableRows('models-calibration', d.models.flatMap(m =>
-        m.calibration.map((c, i) => [i ? '' : m.name, `${c.said}%`, `${c.happened}%`, c.hours.toLocaleString()])));
+    const skill = (value, digits) => value === null ? '—' : `${value.toFixed(digits)}%`.replace(/^-(0(\.0+)?%)$/, '$1').replace(/^(?=[\d.]*[1-9])/, '+');
+    tableRows('models-table', d.models.map(m => [m.name, skill(m.skill, 1),
+        m.name in d.now ? `${d.now[m.name]}%` : '—', m.kind === 'guess' ? 'Simple guess' : 'Machine learning']));
+
+    // Newest month first, so it's the one a phone shows without scrolling
+    const newest = values => [...values].reverse();
+    document.getElementById('models-months-head').replaceChildren(...['Predictor', ...newest(d.months)].map((text, i) => {
+        const cell = document.createElement('th');
+        cell.textContent = i ? new Date(`${text}-15T12:00:00`).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) : text;
+        return cell;
+    }));
+    tableRows('models-months', d.models.map(m => [m.name, ...newest(m.by_month).map(v => skill(v, 0))]));
+
+    const select = document.getElementById('models-select');
+    const chosen = d.models.find(m => m.name === select.value) || d.models[0];
+    select.replaceChildren(...d.models.map(m => new Option(m.name, m.name, false, m === chosen)));
+    select.onchange = () => tableRows('models-calibration', d.models.find(m => m.name === select.value).calibration
+        .map(c => [`${c.said}%`, `${c.happened}%`, c.hours.toLocaleString()]));
+    select.onchange();
 }
 
+let modelsRetry;
+
 function refreshModels() {
+    clearTimeout(modelsRetry);
     return fetch('/api/ml/scoreboard')
         .then(r => r.ok ? r.json() : null)
-        .then(populateModels)
+        .then(d => {
+            if (!d || !d.working) return populateModels(d);
+            set('models-status', 'Working out the scores. This takes a minute or so after a restart.');
+            modelsRetry = setTimeout(refreshModels, 15000);
+        })
         .catch(err => { console.error('Failed to load model scores:', err); populateModels(null); });
 }
 
