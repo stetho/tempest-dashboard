@@ -5,6 +5,7 @@ import air_db
 import climate_store
 import os
 import glob
+import time
 import datetime
 from flask import Flask, render_template, jsonify, send_file, request
 from pathlib import Path
@@ -30,6 +31,7 @@ from analytics.records import get_all_time_records, get_daily_records, get_stati
 from analytics.microclimate import fetch_open_meteo, compare_microclimate
 from analytics.evapotranspiration import penman_monteith_et
 from analytics.ml import NaiveBayesRainPredictor, build_training_dataframe, predict_from_observation
+from analytics.scoreboard import scoreboard
 from analytics.heatwave import heatwave_status
 from analytics.air_quality import dispersion_index
 from analytics.uv import calculate_uv_dose, fetch_uv_forecast
@@ -778,6 +780,17 @@ def api_ml_rain():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+_scoreboard = {"at": None, "board": None}
+
+@app.route("/api/ml/scoreboard")
+def api_ml_scoreboard():
+    """Rain models scored on weather they hadn't seen. Reworked at most once an hour."""
+    now = time.monotonic()
+    if _scoreboard["at"] is None or now - _scoreboard["at"] > 3600:
+        _scoreboard.update(at=now, board=scoreboard(DB_PATH))
+    return jsonify(_scoreboard["board"])
+
 
 @app.route("/api/evapotranspiration")
 def api_evapotranspiration():

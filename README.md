@@ -13,8 +13,8 @@ and presents everything in a tabbed, auto-refreshing interface.
 
 - **Live conditions** — temperature, humidity, wind, pressure, UV, rain and lightning
   updated every 5 minutes
-- **12 tabbed views** — Current, Temperature, Air Quality, Wind, Pressure, Solar,
-  Rain, Lightning, Records, History, Camera, Microclimate
+- **13 tabbed views** — Current, Temperature, Air Quality, Wind, Pressure, Solar,
+  Rain, Lightning, Records, History, Models, Camera, Microclimate
 - **24-hour charts** — temperature, wind, pressure, solar radiation and particulates
 - **Derived analytics** — Zambretti forecast, Beaufort scale, clear sky index, frost
   risk, thermal comfort, gust factor, antecedent rainfall index and more
@@ -22,6 +22,8 @@ and presents everything in a tabbed, auto-refreshing interface.
 - **Records** — all-time, daily and seasonal records
 - **History** — how unusual the latest day and each month were against the
   1961-1990 and 1991-2020 climates, from ERA5
+- **Model scoreboard** — how the rain predictions do on weather they hadn't seen,
+  next to simple guesses
 - **Air quality** — optional, from a [tempest-air](https://github.com/stetho/tempest-air) sensor
 - **Camera and timelapse** — optional, from [tempest-camera](https://github.com/stetho/tempest-camera)
 - **Home Assistant endpoint** — readings and derived analytics in one JSON payload
@@ -155,6 +157,7 @@ The dashboard exposes a simple JSON API:
 | `GET /api/climate` | Latest day, months and daily series against the 1961-1990 and 1991-2020 climates |
 | `GET /api/rain/summary` | Spell tracker and antecedent rainfall index |
 | `GET /api/ml/rain` | Rain probability from the Naive Bayes model |
+| `GET /api/ml/scoreboard` | Rain predictions scored on unseen weather, next to simple guesses |
 | `GET /api/storm` | Storm prediction from the last 3 hours of pressure |
 | `GET /api/wind/rose` | 24 hours of wind in 16 compass points |
 | `GET /api/fog` | Fog risk |

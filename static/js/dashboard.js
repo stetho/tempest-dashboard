@@ -1072,6 +1072,41 @@ function populateHistory(d) {
         `Part months are compared with the same dates in past years.`);
 }
 
+function tableRows(id, rows) {
+    document.getElementById(id).replaceChildren(...rows.map(cells => {
+        const row = document.createElement('tr');
+        cells.forEach(text => {
+            const cell = document.createElement('td');
+            cell.textContent = text;
+            row.append(cell);
+        });
+        return row;
+    }));
+}
+
+function populateModels(d) {
+    if (!d || !d.hours) {
+        set('models-status', d ? 'Not enough data yet. Scoring starts after 4 weeks of readings.' : 'Scores are unavailable at the moment.');
+        return;
+    }
+    const day = ts => longDate(new Date(ts * 1000).toISOString().slice(0, 10));
+    set('models-status', `Scored on ${d.hours.toLocaleString()} hours, ${day(d.first)} to ${day(d.last)}. ` +
+        `Rain followed ${d.wet_percent}% of them.`);
+    document.getElementById('models-body').hidden = false;
+    const skill = m => m.skill === null ? '—' : `${m.skill > 0 ? '+' : ''}${m.skill.toFixed(1)}%`;
+    tableRows('models-table', d.models.map(m =>
+        [m.name, skill(m), m.kind === 'guess' ? 'Simple guess' : 'Machine learning']));
+    tableRows('models-calibration', d.models.flatMap(m =>
+        m.calibration.map((c, i) => [i ? '' : m.name, `${c.said}%`, `${c.happened}%`, c.hours.toLocaleString()])));
+}
+
+function refreshModels() {
+    return fetch('/api/ml/scoreboard')
+        .then(r => r.ok ? r.json() : null)
+        .then(populateModels)
+        .catch(err => { console.error('Failed to load model scores:', err); populateModels(null); });
+}
+
 function refreshHistory() {
     return fetch('/api/climate')
         .then(r => r.json())
@@ -1083,6 +1118,7 @@ function refreshHistory() {
 
 async function refresh() {
     refreshHistory();   // on its own, so a slow first download can't hold up the other tabs
+    refreshModels();
     try {
         const [current, history, heatwave, rain, records, storm, microclimate, et, mlRain, airCurrent, airHistory, thermalStress, dispersion, uvExposure, pollen, solarEnergy, comfort, windRose, uvForecast, fog] = await Promise.all([
             fetch('/api/current').then(r => r.json()),
