@@ -5,9 +5,10 @@ All functions return plain dicts or lists of dicts, keeping
 database logic completely separate from Flask routes.
 """
 
-import sqlite3
 import os
 from pathlib import Path
+
+from analytics.database import connect
 
 # Path to the logger's database
 DB_PATH = Path(os.getenv("DB_PATH", str(Path(__file__).parent.parent / "tempest-logger" / "data" / "tempest.db")))
@@ -15,10 +16,8 @@ DB_PATH = Path(os.getenv("DB_PATH", str(Path(__file__).parent.parent / "tempest-
 
 
 def get_connection():
-    """Return a SQLite connection with row factory set to return dicts."""
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    """Return a SQLite connection whose rows work like dicts, with RAIN_CORRECTION applied."""
+    return connect(DB_PATH)
 
 
 def get_latest_observation() -> dict | None:

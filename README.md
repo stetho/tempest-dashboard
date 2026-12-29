@@ -98,6 +98,7 @@ Set these under `environment:` in `docker-compose.yml`. For local development,
 | `DB_PATH` | `../tempest-logger/data/tempest.db` | tempest-logger's SQLite database |
 | `POLL_INTERVAL_SECONDS` | `600` | Seconds between observations. Match tempest-logger's setting |
 | `CLIMATE_CACHE_PATH` | `climate_cache.json` beside `DB_PATH` | Where the downloaded climate archive is kept. Delete the file to download it again |
+| `RAIN_CORRECTION` | `1` | Rain amounts are multiplied by this everywhere, including the API. Use it if your station reads high or low against official gauges, for example `0.45`. The stored readings aren't changed |
 | `HEATWAVE_THRESHOLD` | `28.0` | Heatwave threshold in °C. The Met Office value varies by county |
 | `CAMERA_PATH` | `/camera/latest.jpg` | Latest image from tempest-camera. Timelapses are read from `timelapse/` beside it |
 | `AIR_DB_PATH` | `/data/tempest-air/air.db` | Where readings from tempest-air are stored |
