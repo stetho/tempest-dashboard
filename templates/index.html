@@ -37,6 +37,7 @@
         <button class="tab-btn" data-tab="lightning">Lightning</button>
         <button class="tab-btn" data-tab="records">Records</button>
         <button class="tab-btn" data-tab="history">History</button>
+        <button class="tab-btn" data-tab="models">Models</button>
         <button class="tab-btn" data-tab="camera">Camera</button>
         <button class="tab-btn" data-tab="microclimate">Microclimate</button>
     </nav>
@@ -686,6 +687,34 @@
                 </table>
             </div>
             <p class="tab-note" id="hist-method"></p>
+            </div>
+        </section>
+
+        <!-- MODELS TAB -->
+        <section class="tab-content" id="tab-models">
+            <p class="tab-note" id="models-status">Loading scores.</p>
+            <div id="models-body" hidden>
+            <h2 class="section-title">Will it rain in the next 3 hours?</h2>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr><th>Predictor</th><th>Score</th><th>Type</th></tr>
+                    </thead>
+                    <tbody id="models-table"></tbody>
+                </table>
+            </div>
+            <h2 class="section-title">When it gives a chance of rain, is it right?</h2>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr><th>Predictor</th><th>It said</th><th>It rained</th><th>Hours</th></tr>
+                    </thead>
+                    <tbody id="models-calibration"></tbody>
+                </table>
+            </div>
+            <p class="tab-note">Each week, every predictor learns from the weeks before, then predicts hour by hour.
+                It's only scored on weather it hadn't seen. A score of 0% is no better than always giving the usual
+                chance of rain, below 0% is worse, and 100% is perfect. Rain means 0.2 mm or more.</p>
             </div>
         </section>
 
